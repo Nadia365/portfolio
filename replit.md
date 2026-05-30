@@ -1,45 +1,46 @@
-# [Project name]
+# Nadia Youssef Portfolio
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Personal portfolio website for Nadia Youssef, Data Analyst & Data Engineer. Built with React 19, Vite 7, TypeScript, Tailwind CSS 4, and Framer Motion.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/portfolio run dev` — start the portfolio dev server (requires PORT + BASE_PATH from workflow)
+- `PORT=3000 BASE_PATH=/ pnpm --filter @workspace/portfolio run build` — production build (output: `artifacts/portfolio/dist/public/`)
 - `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- UI: React 19 + Vite 7 + Tailwind CSS 4 + shadcn/ui
+- Animation: Framer Motion
+- Icons: lucide-react + react-icons
+- Hosting: Vercel (via `vercel.json` at root)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- **Sections**: `artifacts/portfolio/src/components/sections/` — one file per section
+- **Theme**: `artifacts/portfolio/src/index.css` — CSS custom properties + dark/light vars
+- **Theme toggle**: `artifacts/portfolio/src/components/ThemeProvider.tsx`
+- **Navbar**: `artifacts/portfolio/src/components/Navbar.tsx`
+- **SEO**: `artifacts/portfolio/index.html` (meta tags, JSON-LD) + `public/robots.txt` + `public/sitemap.xml`
+- **Vercel config**: `vercel.json` at repo root
 
-## Architecture decisions
+## Deployment
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+Deploys to Vercel via `vercel.json`. Build command: `pnpm --filter @workspace/portfolio run build`. Output: `artifacts/portfolio/dist/public/`.
 
-## Product
-
-_Describe the high-level user-facing capabilities of this app once they exist._
+GitHub → Vercel → auto-deploy on every push to `main`.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Dark-first design with emerald green (`hsl(170, 80%, 50%)`) accent
+- No emojis in UI
+- All content is static — no backend required
+- Keep code componentized: one file per section in `sections/`
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- `vite.config.ts` requires `PORT` and `BASE_PATH` for the dev server — these are injected by the Replit workflow. For local dev outside Replit, prefix: `PORT=3000 BASE_PATH=/`
+- The Replit-specific plugins (`cartographer`, `devBanner`, `runtimeErrorOverlay`) are guarded by `REPL_ID` check and only load in development — they are never bundled in the production build
+- `@workspace/api-client-react` was removed from portfolio `package.json` — it was a scaffold default and is not used
+- Update `og:url`, `link[canonical]`, `sitemap.xml`, and `robots.txt` domain once the final domain is confirmed
