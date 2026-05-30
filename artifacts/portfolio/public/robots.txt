@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nadiayoussef.dev/sitemap.xml
+Sitemap: https://nadiayoussef.xyz/sitemap.xml
