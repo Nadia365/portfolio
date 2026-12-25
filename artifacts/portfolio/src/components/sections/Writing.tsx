@@ -9,15 +9,15 @@ const articles = [
     link: "/guides/production-ready-databricks.html"
   },
   {
-    title: "Data Retrieval from FHIR Server: A Practical Guide",
+    title: "How to Get Data from a FHIR Server with Python",
     link: "https://medium.com/@nadiayoussef635/data-retrieval-from-fhir-server-practical-guide-f0af5eb76843"
   },
   {
-    title: "AI Analytics with FHIR Data",
+    title: "How to Prepare FHIR Data for AI and Analytics",
     link: "https://medium.com/@nadiayoussef635/ai-analytics-with-fhir-data-e964d1399a89"
   },
   {
-    title: "Steps of Deployment of ML Model into Azure",
+    title: "How to Deploy a Machine Learning Model to Azure",
     link: "https://medium.com/@nadiayoussef635/steps-of-deployment-of-ml-model-into-azure-932ce4f247d4"
   }
 ];
