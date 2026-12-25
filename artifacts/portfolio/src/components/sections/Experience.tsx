@@ -13,7 +13,7 @@ const experiences = [
     ]
   },
   {
-    role: "Implementation Analyst",
+    role: "Data Analyst · ADP",
     period: "Transitional Role",
     description: "Applied data skills within a business context, bridging the gap between technical implementation and business requirements.",
     highlights: [

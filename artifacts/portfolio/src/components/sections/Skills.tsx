@@ -8,7 +8,7 @@ const skillCategories = [
   },
   {
     title: "Data Engineering",
-    skills: ["Apache Airflow", "Apache Kafka", "MinIO", "Docker", "ETL Pipelines", "PostgreSQL", "FHIR"]
+    skills: ["Databricks", "Apache Airflow", "Apache Kafka", "MinIO", "Docker", "ETL Pipelines", "PostgreSQL", "FHIR"]
   },
   {
     title: "Cloud & DevOps",

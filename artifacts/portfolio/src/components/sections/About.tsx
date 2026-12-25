@@ -38,7 +38,7 @@ export default function About() {
             </h2>
             <div className="space-y-6 text-lg text-muted-foreground leading-relaxed">
               <p>
-                From telecom engineering graduate to neurotech research master to implementation analyst — I followed curiosity straight into data.
+                From telecom engineering graduate to neurotech research master to data analyst — I followed curiosity straight into data.
               </p>
               <p>
                 I am a self-taught analyst and engineer, passionate about data engineering and analytics. My journey hasn't been linear, but every step has built a unique foundation for understanding complex systems.
