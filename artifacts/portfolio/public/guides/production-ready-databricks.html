@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Production-ready Databricks | Nadia Youssef</title>
+<meta name="description" content="An illustrated guide to production-ready Databricks pipelines: releases, data quality, monitoring, speed and cost, explained with one online-shop example.">
+<meta name="author" content="Nadia Youssef">
+<link rel="canonical" href="https://nadiayoussef.xyz/guides/production-ready-databricks.html">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Production-ready Databricks: five questions your pipeline must answer">
+<meta property="og:url" content="https://nadiayoussef.xyz/guides/production-ready-databricks.html">
+<meta property="og:image" content="https://nadiayoussef.xyz/opengraph.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f4f4f4);--mint:light-dark(#b8f5d0,#123d28);--line:light-dark(#0b0b0b,#8fe3b0);--soft:light-dark(#f2f2f2,#1b1b1b);--mut:light-dark(#4a4a4a,#b9b9b9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px)}h2{font-size:clamp(28px,4vw,42px)}h3{font-size:21px;margin-top:36px}
+p{max-width:66ch;margin:12px 0}a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.in{max-width:1080px;margin:auto}.mint{background:var(--mint)}
+.scroll,pre{overflow-x:auto}figure{margin:24px 0}figcaption{font-size:15px;color:var(--mut);max-width:66ch;margin-top:8px}
+svg{display:block;width:100%;min-width:640px;height:auto}svg text{font:14px Inter,sans-serif;fill:currentColor}svg .b{font-weight:600;font-size:15px}
+.code{position:relative;margin:18px 0}pre{margin:0;background:var(--soft);padding:18px;padding-top:52px;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+.code span{position:absolute;left:18px;top:14px;font-size:14px;font-weight:600}
+.code button{position:absolute;right:4px;top:4px;min-height:44px;padding:0 14px;border:0;background:none;color:inherit;font:600 14px Inter,sans-serif;cursor:pointer;text-decoration:underline}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+.why li,.recap li{margin:6px 0;max-width:66ch}ul{padding-left:20px}
+.recap{background:var(--mint);padding:22px 24px;margin-top:36px}.recap h3{margin:0 0 6px}
+details{border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);margin-top:20px}summary{cursor:pointer;font-weight:600;padding:14px 0}details p{margin-top:0}
+:focus-visible{outline:3px solid var(--line);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<header class="band mint"><div class="in">
+<p style="margin:0 0 24px"><a href="/">Nadia Youssef, portfolio</a></p>
+<h1>Production-ready Databricks: five questions your pipeline must answer</h1>
+<p>A pipeline that works in a notebook is a good start. A production pipeline must also survive bad data, failed runs and new teammates. We follow one example all the way: an online shop that loads its orders every hour.</p>
+<figure><div class="scroll"><svg viewBox="0 0 1000 300" role="img" aria-label="Order files move through Bronze, Silver and Gold tables. Bad rows go to quarantine. Five questions sit around the pipeline.">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#a)"><path d="M170 135H256"/><path d="M400 135H486"/><path d="M630 135H716"/><path d="M558 175V232"/></g>
+<g fill="var(--bg)" stroke="currentColor" stroke-width="2"><path d="M30 95h110l30 26v54H30z"/><rect x="260" y="95" width="140" height="80"/><rect x="490" y="95" width="140" height="80"/><rect x="720" y="95" width="140" height="80"/><rect x="478" y="236" width="164" height="44" stroke-dasharray="6 5"/></g>
+<g text-anchor="middle"><text x="98" y="132" class="b">Order files</text><text x="98" y="154">every hour</text><text x="330" y="132" class="b">Bronze</text><text x="330" y="154">raw copy</text><text x="560" y="132" class="b">Silver</text><text x="560" y="154">clean orders</text><text x="790" y="132" class="b">Gold</text><text x="790" y="154">daily sales</text><text x="560" y="263">Quarantine</text>
+<text x="213" y="122">load</text><text x="443" y="122">clean</text><text x="673" y="122">sum up</text></g><text x="572" y="210">bad rows</text>
+<g class="b" text-anchor="middle"><text x="110" y="45" class="b">Can I rebuild it?</text><text x="330" y="45" class="b">Can I trust it?</text><text x="560" y="45" class="b">Will I know if it breaks?</text><text x="780" y="45" class="b">Is it fast?</text><text x="920" y="45" class="b">What does it cost?</text></g>
+<path d="M30 64H970" stroke="currentColor" stroke-width="2"/></svg></div>
+<figcaption>The orders pipeline and the five questions that protect it. All shop data in this guide is invented.</figcaption></figure>
+</div></header>
+
+<section class="band" id="rebuild"><div class="in">
+<h2>Can I rebuild it from zero?</h2>
+<p>Imagine someone deletes your workspace tonight. If everything lives in Git, you can deploy it again tomorrow. If it lives in notebooks that you edited by hand, you start guessing.</p>
+<h3>Keep logic out of notebooks</h3>
+<p>Put your cleaning rules in normal Python files. A notebook or pipeline file then only calls them. This matters because a Python function can be tested in seconds, without running the full pipeline.</p>
+<div class="code"><span>Project layout</span><pre>shop-orders/
+  databricks.yml            what to deploy, and where
+  resources/                jobs and pipelines, as YAML
+  src/shop/rules.py         cleaning rules (pure functions)
+  src/pipeline/orders.py    tables that use the rules
+  tests/test_rules.py       checks on the rules</pre></div>
+<h3>One release path, two environments</h3>
+<figure><div class="scroll"><svg viewBox="0 0 1000 190" role="img" aria-label="Code moves from a branch to a pull request, to the dev catalog, then to the prod catalog after approval.">
+<g fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#a)"><path d="M190 80H266"/><path d="M430 80H526"/><path d="M690 80H796"/></g>
+<g fill="var(--bg)" stroke="currentColor" stroke-width="2"><rect x="30" y="40" width="160" height="80"/><rect x="270" y="40" width="160" height="80"/><rect x="530" y="40" width="160" height="80"/><rect x="800" y="40" width="170" height="80" fill="var(--mint)"/></g>
+<g text-anchor="middle"><text x="110" y="76" class="b">Git branch</text><text x="110" y="98">your change</text><text x="350" y="76" class="b">Pull request</text><text x="350" y="98">tests + review</text><text x="610" y="76" class="b">Dev</text><text x="610" y="98">shop_dev catalog</text><text x="885" y="76" class="b">Prod</text><text x="885" y="98">shop_prod catalog</text><text x="228" y="68">push</text><text x="478" y="68">deploy</text><text x="743" y="68">approve</text><text x="500" y="164">Same code in both places. Only the settings change.</text></g></svg></div>
+<figcaption>Nobody edits production by hand. Production changes only through this path.</figcaption></figure>
+<p>Databricks describes this setup in a <em>bundle</em>: a folder of code plus YAML. The feature was called Databricks Asset Bundles and is now named Declarative Automation Bundles <a href="#r1">[1]</a>.</p>
+<div class="code"><span>databricks.yml</span><pre>bundle:
+  name: shop_orders
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Catalog to write to
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: shop_dev
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/&lt;service-principal&gt;/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: &lt;service-principal&gt;
+    variables:
+      catalog: shop_prod</pre></div>
+<ul class="why"><li><code>include</code> loads the job and pipeline files.</li><li><code>targets</code> lists the environments. Dev writes to <code>shop_dev</code>, prod writes to <code>shop_prod</code>.</li><li><code>run_as</code> runs production as a service account. If an employee leaves, the job keeps working.</li></ul>
+<div class="code"><span>Terminal</span><pre>databricks bundle validate -t dev
+databricks bundle deploy -t dev
+databricks bundle run orders_hourly -t dev</pre></div>
+<p>The first command checks the YAML. The second sends code and settings to dev. The third starts the job there.</p>
+<h3>Passwords never enter the repo</h3>
+<p>Git remembers everything. A password that you delete today is still in yesterday's commit. Store it in a secret scope and read it when the code runs <a href="#r2">[2]</a>.</p>
+<div class="code"><span>Terminal, then Python</span><pre>databricks secrets create-scope shop-prod
+databricks secrets put-secret shop-prod orders-db-password
+
+password = dbutils.secrets.get(scope="shop-prod", key="orders-db-password")</pre></div>
+<p>Line one makes a locked box. Line two asks for the value and stores it. The Python line opens the box at run time. Access is given for the whole scope, not for one secret, so use a separate scope for each project and environment.</p>
+<div class="recap"><h3>Recap</h3><ul><li>Git holds the code, the jobs and the settings.</li><li>A bundle deploys the same project to dev and prod.</li><li>Secrets stay in scopes, one per project and environment.</li></ul></div>
+<details><summary>Check yourself: why should dev and prod use different catalogs?</summary><p>So that a test run can never overwrite real sales data. The code is identical, but it writes to another place.</p></details>
+</div></section>
+
+<section class="band mint" id="trust"><div class="in">
+<h2>Can I trust the data?</h2>
+<p>A pipeline can finish with a green tick and still deliver wrong numbers. So you need two kinds of checks. <strong>Tests</strong> check your code before release. <strong>Expectations</strong> check real rows on every run.</p>
+<figure><div class="scroll"><svg viewBox="0 0 1000 250" role="img" aria-label="Three orders reach a rule. The order of 40 euros goes to Silver. The order of minus 5 and the order with no amount go to quarantine.">
+<g fill="var(--bg)" stroke="currentColor" stroke-width="2"><rect x="30" y="25" width="200" height="50"/><rect x="30" y="100" width="200" height="50"/><rect x="30" y="175" width="200" height="50"/><path d="M400 125L490 60L580 125L490 190z"/><rect x="750" y="30" width="220" height="70"/><rect x="750" y="150" width="220" height="70" stroke-dasharray="6 5"/></g>
+<g fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#a)"><path d="M230 50C310 50 330 110 402 119"/><path d="M230 125H396"/><path d="M230 200C310 200 330 142 402 131"/><path d="M545 95C620 60 680 65 746 65"/><path d="M545 155C620 190 680 185 746 185"/></g>
+<g text-anchor="middle"><text x="130" y="55">A1: 40 euros</text><text x="130" y="130">A2: -5 euros</text><text x="130" y="205">A3: no amount</text><text x="490" y="122" class="b">amount</text><text x="490" y="142" class="b">above 0?</text><text x="860" y="60" class="b">Silver</text><text x="860" y="82">A1</text><text x="860" y="180" class="b">Quarantine</text><text x="860" y="202">A2 and A3</text><text x="655" y="50">yes</text><text x="655" y="212">no, or unknown</text></g></svg></div>
+<figcaption>Quarantine keeps bad rows for investigation, so nothing disappears silently.</figcaption></figure>
+<h3>Write the rule as a small function</h3>
+<div class="code"><span>src/shop/rules.py</span><pre>from pyspark.sql import functions as F
+
+def split_orders(df):
+    is_good = F.col("order_id").isNotNull() &amp; (F.col("amount") &gt; 0)
+    is_good = F.coalesce(is_good, F.lit(False))
+    return df.filter(is_good), df.filter(~is_good)</pre></div>
+<ul class="why"><li>The first line of the function says what a good order is.</li><li>The <code>coalesce</code> line is the important one. In SQL logic, "empty &gt; 0" is not false, it is <em>unknown</em>. Without this line, order A3 would land in neither table.</li><li>The last line returns two tables: good rows and bad rows.</li></ul>
+<h3>Test it with three rows</h3>
+<div class="code"><span>tests/test_rules.py</span><pre>from pyspark.sql import SparkSession
+from shop.rules import split_orders
+
+def test_no_order_is_lost():
+    spark = SparkSession.builder.getOrCreate()
+    df = spark.createDataFrame(
+        [("A1", 40.0), ("A2", -5.0), ("A3", None)],
+        "order_id string, amount double",
+    )
+    good, bad = split_orders(df)
+    assert [r.order_id for r in good.collect()] == ["A1"]
+    assert {r.order_id for r in bad.collect()} == {"A2", "A3"}</pre></div>
+<p>The test checks <em>which</em> orders go where, not only how many. A count can be right by accident.</p>
+<h3>Then guard every run</h3>
+<p>In a Lakeflow pipeline (the product once called Delta Live Tables), you attach expectations to a table. You choose what happens to a row that breaks the rule <a href="#r3">[3]</a>.</p>
+<div class="code"><span>src/pipeline/orders.py</span><pre>from pyspark import pipelines as dp
+
+@dp.table(name="silver_orders")
+@dp.expect("has_country", "country IS NOT NULL")
+@dp.expect_or_drop("positive_amount", "amount &gt; 0")
+@dp.expect_or_fail("has_order_id", "order_id IS NOT NULL")
+def silver_orders():
+    return spark.readStream.table("bronze_orders")</pre></div>
+<ul class="why"><li><code>expect</code> keeps the row and counts the problem. A missing country is annoying, not fatal.</li><li><code>expect_or_drop</code> removes the row. To keep it for review, send it to a quarantine table as well.</li><li><code>expect_or_fail</code> stops the update. An order without an ID means that something upstream is broken.</li></ul>
+<div class="recap" style="background:var(--bg)"><h3>Recap</h3><ul><li>Tests protect you from your own changes.</li><li>Expectations protect you from surprising data.</li><li>Decide for each rule: warn, drop or stop.</li></ul></div>
+<details><summary>Check yourself: 2% of orders have no delivery note. Warn, drop or stop?</summary><p>Warn. The sale is still real, so dropping it would make revenue wrong. Count it and watch the trend.</p></details>
+</div></section>
+
+<section class="band" id="know"><div class="in">
+<h2>Will I know when it breaks?</h2>
+<p>Pipelines fail. The goal is that you hear about it before the sales team does. Small problems should fix themselves, and real problems should reach a person.</p>
+<figure><div class="scroll"><svg viewBox="0 0 1000 190" role="img" aria-label="A failed run is retried twice after a minute each time. If it still fails, an email goes to the team, who open the runbook.">
+<g fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#a)"><path d="M190 85H276"/><path d="M430 85H516"/><path d="M670 85H756"/></g>
+<g fill="var(--bg)" stroke="currentColor" stroke-width="2"><rect x="30" y="45" width="160" height="80"/><rect x="280" y="45" width="150" height="80"/><rect x="520" y="45" width="150" height="80"/><rect x="760" y="45" width="210" height="80" fill="var(--mint)"/></g>
+<g text-anchor="middle"><text x="110" y="81" class="b">Run fails</text><text x="110" y="103">network error</text><text x="355" y="90" class="b">Retry 1</text><text x="595" y="90" class="b">Retry 2</text><text x="865" y="81" class="b">Email the team</text><text x="865" y="103">open the runbook</text><text x="233" y="73">1 min</text><text x="473" y="73">1 min</text><text x="713" y="73">still fails</text><text x="475" y="162">Most short network problems end here, and nobody wakes up.</text></g></svg></div>
+<figcaption>A runbook is a short page that says what to check first and who to call.</figcaption></figure>
+<div class="code"><span>resources/orders_job.yml</span><pre>resources:
+  jobs:
+    orders_hourly:
+      name: orders_hourly
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+      schedule:
+        quartz_cron_expression: "0 0 * * * ?"
+        timezone_id: Europe/Madrid
+      email_notifications:
+        on_failure:
+          - data-team@example.com
+      tags:
+        project: shop_orders
+      tasks:
+        - task_key: refresh_orders
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.orders.id}</pre></div>
+<ul class="why"><li><code>max_concurrent_runs: 1</code> stops two runs from writing at the same time.</li><li><code>timeout_seconds</code> ends a stuck run after one hour.</li><li><code>max_retries</code> tries twice more, one minute apart.</li><li><code>pipeline_id</code> points to a pipeline named <code>orders</code>, defined in its own file in <code>resources/</code>.</li></ul>
+<h3>Ask the system tables what happened</h3>
+<p>Databricks records every job run in tables that you can query <a href="#r4">[4]</a>. This query shows last week's least reliable jobs.</p>
+<div class="code"><span>SQL</span><pre>SELECT workspace_id,
+       job_id,
+       COUNT(DISTINCT run_id)                AS finished_runs,
+       COUNT_IF(result_state &lt;&gt; 'SUCCEEDED') AS not_succeeded
+FROM system.lakeflow.job_run_timeline
+WHERE result_state IS NOT NULL
+  AND period_end_time &gt;= current_timestamp() - INTERVAL 7 DAYS
+GROUP BY workspace_id, job_id
+ORDER BY not_succeeded DESC</pre></div>
+<p>Also measure freshness: how old is the newest row? A job can succeed every hour while loading nothing. If the newest order is five hours old, that is an alert, even with green ticks everywhere.</p>
+<div class="recap"><h3>Recap</h3><ul><li>Retry short problems, and alert on lasting ones.</li><li>Every job needs a timeout and an owner.</li><li>Watch success, duration and freshness.</li></ul></div>
+<details><summary>Check yourself: all runs are green, but the dashboard shows yesterday's sales. What did you forget to monitor?</summary><p>Freshness. The job ran, but no new files arrived. Only a check on the newest row would show it.</p></details>
+</div></section>
+
+<section class="band mint" id="fast"><div class="in">
+<h2>Is it fast enough?</h2>
+<p>Measure first, then change one thing. Two causes explain many slow jobs: Spark reads files it doesn't need, or one task gets much more work than the others.</p>
+<h3>Read less</h3>
+<p>Older tutorials teach partitioning and <code>ZORDER</code>. Databricks now recommends liquid clustering for new tables, and says that most Delta tables under 100 TB don't need partitions <a href="#r5">[5]</a>.</p>
+<div class="code"><span>SQL</span><pre>ALTER TABLE shop_prod.sales.order_history CLUSTER BY (order_date, country);
+OPTIMIZE shop_prod.sales.order_history;</pre></div>
+<p>Line one says which columns people filter on. Line two groups similar rows into the same files. A query for "Spain, last week" can then skip most files. On Unity Catalog managed tables, predictive optimization can run <code>OPTIMIZE</code> for you.</p>
+<h3>Share the work evenly</h3>
+<figure><div class="scroll"><svg viewBox="0 0 1000 250" role="img" aria-label="Four tasks finish in about 10 seconds and one task takes 90 seconds, so the whole stage takes 90 seconds.">
+<g text-anchor="end"><text x="150" y="42">Portugal</text><text x="150" y="82">Italy</text><text x="150" y="122">Tunisia</text><text x="150" y="162">France</text><text x="150" y="202" class="b">Spain</text></g>
+<g fill="currentColor"><rect x="165" y="24" width="72" height="26"/><rect x="165" y="64" width="80" height="26"/><rect x="165" y="104" width="64" height="26"/><rect x="165" y="144" width="96" height="26"/></g><rect x="165" y="184" width="720" height="26" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
+<text x="247" y="42">9 s</text><text x="255" y="82">10 s</text><text x="239" y="122">8 s</text><text x="271" y="162">12 s</text><text x="895" y="202" class="b">90 s</text><text x="180" y="202">four tasks are done, and everyone waits for this one</text></svg></div>
+<figcaption>This is called skew. More machines won't help, because the slow task runs on one core. Sample timings.</figcaption></figure>
+<p>In the Spark UI, open the slow stage and compare the median task time with the maximum. If the maximum is far bigger, you have skew. Adaptive Query Execution can split many skewed joins by itself. If one table is small, a broadcast join avoids moving the big one.</p>
+<div class="recap" style="background:var(--bg)"><h3>Recap</h3><ul><li>Look at the Spark UI before you change anything.</li><li>Cluster by the columns that people filter on.</li><li>One very long task means skew, not a small cluster.</li></ul></div>
+<details><summary>Check yourself: you double the cluster and the job is not faster. What do you check?</summary><p>Skew. Compare the median and maximum task time in the slowest stage.</p></details>
+</div></section>
+
+<section class="band" id="cost"><div class="in">
+<h2>What does it cost?</h2>
+<p>You pay for compute while it is on, not only while it works. So the easiest saving is to stop paying for idle time.</p>
+<figure><div class="scroll"><svg viewBox="0 0 1000 170" role="img" aria-label="An all-purpose cluster is on for eight hours for two hours of work. A job cluster is on for only two hours.">
+<g fill="var(--bg)" stroke="currentColor" stroke-width="2"><rect x="200" y="30" width="720" height="34" stroke-dasharray="6 5"/></g><g fill="var(--mint)" stroke="currentColor" stroke-width="2"><rect x="200" y="30" width="180" height="34"/><rect x="200" y="95" width="180" height="34"/></g>
+<g text-anchor="end"><text x="185" y="52">Always-on cluster</text><text x="185" y="117">Job compute</text></g><text x="215" y="52">2 h work</text><text x="560" y="52">6 h idle, still paid</text><text x="215" y="117">2 h work</text><text x="395" y="117">then it stops</text></svg></div>
+<figcaption>Same work, very different bill. Sample hours.</figcaption></figure>
+<ul class="why"><li><strong>Scheduled work:</strong> use job compute or serverless, not a shared interactive cluster.</li><li><strong>Interactive work:</strong> set auto-termination, so a forgotten cluster turns itself off.</li><li><strong>Spot machines:</strong> they are cheaper, but the cloud can take them back. Use them for workers in jobs that can retry, and keep the driver on a normal machine.</li></ul>
+<h3>Find out who spends what</h3>
+<p>Tags connect a cost to a project. The usage table holds quantities and the price table holds prices, so you must join them <a href="#r6">[6]</a>.</p>
+<div class="code"><span>SQL</span><pre>SELECT u.custom_tags['project'] AS project,
+       ROUND(SUM(u.usage_quantity * p.pricing.effective_list.default), 2) AS list_cost
+FROM system.billing.usage AS u
+JOIN system.billing.list_prices AS p
+  ON  u.cloud = p.cloud
+  AND u.sku_name = p.sku_name
+  AND u.usage_end_time &gt;= p.price_start_time
+  AND (p.price_end_time IS NULL OR u.usage_end_time &lt; p.price_end_time)
+WHERE u.usage_date &gt;= current_date() - INTERVAL 30 DAYS
+GROUP BY 1
+ORDER BY list_cost DESC</pre></div>
+<p>The time conditions matter. Prices change, so each usage row must meet the price that was valid that day. The result is the list price. Your real bill can be lower if your company has a discount. A row with an empty project is spending that nobody has tagged yet.</p>
+<div class="recap"><h3>Recap</h3><ul><li>Idle compute is the first thing to cut.</li><li>Tag every job, or you can't explain the bill.</li><li>Look at cost per project every month.</li></ul></div>
+<details><summary>Check yourself: why not run the driver on a spot machine?</summary><p>If the cloud takes back the driver, the whole run fails. If it takes back one worker, Spark can redo that part.</p></details>
+</div></section>
+
+<section class="band mint" id="recap"><div class="in">
+<h2>The whole guide on one page</h2>
+<style>.sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 36px;margin-top:28px}.sheet div{border-top:2px solid var(--ink);padding-top:12px}.sheet h3{margin:0}.sheet ul{margin:8px 0;padding-left:18px}</style>
+<div class="sheet">
+<div><h3>Rebuild</h3><ul><li>Code, jobs and settings in Git</li><li>Bundle with dev and prod targets</li><li>Production runs as a service account</li><li>No password in code</li></ul></div>
+<div><h3>Trust</h3><ul><li>Rules in small, tested functions</li><li>Warn, drop or stop for each rule</li><li>Quarantine for bad rows</li><li>Empty values handled on purpose</li></ul></div>
+<div><h3>Know</h3><ul><li>Retries, timeout and failure email</li><li>Success, duration and freshness</li><li>A runbook and a named owner</li></ul></div>
+<div><h3>Speed</h3><ul><li>Spark UI first</li><li>Liquid clustering on filter columns</li><li>Skew checked before adding machines</li></ul></div>
+<div><h3>Cost</h3><ul><li>Job compute for scheduled work</li><li>Auto-termination everywhere else</li><li>Tags on every job</li></ul></div>
+<div><h3>Practise</h3><ul><li>Build the orders pipeline yourself</li><li>Add one negative order and one empty amount</li><li>Prove that both reach quarantine</li><li>Break the job and wait for the email</li></ul></div>
+</div></div></section>
+
+<footer class="band"><div class="in">
+<h2>References</h2>
+<style>footer li{margin:10px 0;max-width:75ch}</style>
+<ol>
+<li id="r1">Databricks, <a href="https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes">Bundle deployment modes</a>, <a href="https://docs.databricks.com/aws/en/dev-tools/bundles/examples">configuration examples</a> and <a href="https://docs.databricks.com/aws/en/dev-tools/bundles/run-as">run identities</a></li>
+<li id="r2">Databricks, <a href="https://docs.databricks.com/aws/en/security/secrets/example-secret-workflow">Create and use a secret</a> and <a href="https://docs.databricks.com/aws/en/security/secrets/workspace-secret-scopes">secret scopes</a></li>
+<li id="r3">Databricks, <a href="https://docs.databricks.com/aws/en/ldp/developer/ldp-python-ref-expectations">Expectations in Python</a> and <a href="https://docs.databricks.com/aws/en/ldp/expectation-patterns">quarantine patterns</a></li>
+<li id="r4">Databricks, <a href="https://docs.databricks.com/aws/en/admin/system-tables/jobs">Jobs system tables</a></li>
+<li id="r5">Databricks, <a href="https://docs.databricks.com/aws/en/tables/clustering">Liquid clustering</a>, <a href="https://docs.databricks.com/aws/en/tables/partitions">when to partition</a> and <a href="https://docs.databricks.com/aws/en/tables/operations/optimize">OPTIMIZE</a></li>
+<li id="r6">Databricks, <a href="https://docs.databricks.com/aws/en/getting-started/starter-journey/cost-monitoring/tag-compute-and-jobs">Tags and cost attribution</a></li>
+</ol>
+<p><strong>Keep learning:</strong> <a href="https://iansaura.com">Ian Saura's data engineering academy</a> has courses and exercises, including a Databricks track that inspired the choice of topics here.</p>
+<p>Written by Nadia Youssef, data engineer. December 2026.</p>
+</div></footer>
+<script>{
+document.querySelectorAll('.code').forEach(c=>{const b=document.createElement('button');b.textContent='Copy';c.append(b);b.onclick=async()=>{try{await navigator.clipboard.writeText(c.querySelector('pre').textContent);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1600)}})
+}</script></body></html>

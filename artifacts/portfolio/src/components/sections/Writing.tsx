@@ -5,6 +5,10 @@ import { Card, CardContent } from "../ui/card";
 
 const articles = [
   {
+    title: "Production-ready Databricks: An Illustrated Guide",
+    link: "/guides/production-ready-databricks.html"
+  },
+  {
     title: "Data Retrieval from FHIR Server: A Practical Guide",
     link: "https://medium.com/@nadiayoussef635/data-retrieval-from-fhir-server-practical-guide-f0af5eb76843"
   },
