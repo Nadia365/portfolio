@@ -70,6 +70,33 @@ const projects = [
   }
 ];
 
+const featured = {
+  title: "E-commerce Lakehouse on Databricks",
+  category: "Data Engineering",
+  summary:
+    "A pipeline that turns raw order, customer and product files into data a business can trust, using the Medallion Architecture (Bronze, Silver, Gold).",
+  star: [
+    {
+      label: "Situation",
+      text: "E-commerce data arrives as raw JSON files. Files can be sent twice, values can have the wrong type, and nobody is sure which numbers are right.",
+    },
+    {
+      label: "Task",
+      text: "Design one central place for this data, where every row is checked, can be traced to its source file, and can be reprocessed safely.",
+    },
+    {
+      label: "Action",
+      text: "I used Auto Loader to pick up only new files, then cleaned, deduplicated and validated the rows in PySpark. MERGE updates existing rows, and bad rows go to quarantine tables.",
+    },
+    {
+      label: "Result",
+      text: "Loading the same day twice does not duplicate Silver data. Rejected rows are kept with their source file, and any past day can be reprocessed by entering a date. Next: finishing the Gold reporting tables.",
+    },
+  ],
+  tags: ["Databricks", "PySpark", "Delta Lake", "Auto Loader", "Unity Catalog", "SQL"],
+  link: "https://github.com/Nadia365/ecommerce-lakehouse-databricks",
+};
+
 export default function Projects() {
   return (
     <section id="projects" className="py-24 md:py-32 bg-muted/30">
@@ -95,6 +122,59 @@ export default function Projects() {
               <SiGithub className="w-4 h-4 group-hover:scale-110 transition-transform" />
             </a>
           </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.4 }}
+            className="mb-6"
+          >
+            <Card className="bg-card/40 hover:bg-card border-primary/30 hover:border-primary/50 transition-all duration-300 group">
+              <CardHeader className="pb-4">
+                <div className="flex justify-between items-start mb-4">
+                  <FolderGit2 className="w-8 h-8 text-primary/70" />
+                  <a
+                    href={featured.link}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-muted-foreground hover:text-primary transition-colors p-2 -m-2"
+                    aria-label={`GitHub repo for ${featured.title}`}
+                  >
+                    <SiGithub className="w-5 h-5" />
+                  </a>
+                </div>
+                <CardTitle className="text-2xl group-hover:text-primary transition-colors">
+                  <a href={featured.link} target="_blank" rel="noreferrer" className="outline-none">
+                    {featured.title}
+                  </a>
+                </CardTitle>
+                <p className="text-xs font-mono text-muted-foreground mt-2">
+                  {featured.category}
+                </p>
+                <p className="text-foreground/80 leading-relaxed pt-2 max-w-3xl">
+                  {featured.summary}
+                </p>
+              </CardHeader>
+              <CardContent>
+                <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6 mb-6">
+                  {featured.star.map(item => (
+                    <div key={item.label}>
+                      <dt className="font-mono text-sm text-primary mb-2">{item.label}</dt>
+                      <dd className="text-sm text-foreground/70 leading-relaxed">{item.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="flex flex-wrap gap-2">
+                  {featured.tags.map(tag => (
+                    <Badge key={tag} variant="outline" className="font-mono text-[10px] bg-background text-muted-foreground">
+                      {tag}
+                    </Badge>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {projects.map((project, idx) => (
