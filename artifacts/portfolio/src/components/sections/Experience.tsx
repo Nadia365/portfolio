@@ -23,13 +23,17 @@ const experiences = [
     ]
   },
   {
-    role: "Neurotech Research Master",
-    period: "Academic Background",
-    description: "Conducted advanced research in neurotechnology, laying the foundation for analytical thinking and scientific rigor.",
+    role: "Neurotech Research · Shanghai University",
+    period: "Master's Research",
+    description: "Studied how brain activity changes in people with mild cognitive impairment, from raw EEG recordings to a published paper.",
     highlights: [
-      "Processed and analyzed complex biological datasets.",
-      "Applied statistical methods to derive meaningful insights.",
-      "Developed a strong foundation in research methodologies."
+      "Data collection: organized EEG recordings and cognitive test results into analysis-ready datasets.",
+      "Data pipelines: built Python batch pipelines to clean, transform and prepare high-dimensional data (ICA, segmentation).",
+      "Data analysis: engineered features across EEG frequency bands and measured brain connectivity to find patterns linked to cognitive decline.",
+      "Machine learning: trained Random Forest models combining EEG and cognitive data, reaching 87% classification accuracy.",
+      "Reporting: created charts and reports that made results clear for clinicians and researchers.",
+      "Documentation: recorded data sources, transformation steps and methods so the work could be reproduced.",
+      "Publication: first author of a peer-reviewed paper in Frontiers in Computational Neuroscience (2021)."
     ]
   }
 ];

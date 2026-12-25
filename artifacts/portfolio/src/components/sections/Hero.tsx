@@ -34,7 +34,7 @@ export default function Hero() {
           transition={{ duration: 0.5 }}
           className="inline-block px-3 py-1 mb-6 rounded-full bg-primary/10 text-primary border border-primary/20 font-mono text-sm"
         >
-          Hello, world.
+          Databricks Certified Data Engineer Associate
         </motion.div>
         
         <motion.h1 
@@ -52,7 +52,7 @@ export default function Hero() {
           transition={{ duration: 0.5, delay: 0.2 }}
           className="text-2xl md:text-4xl text-muted-foreground font-light mb-8"
         >
-          Data Analyst <span className="text-primary font-mono opacity-50">·</span> Data Engineer
+          Data Engineer <span className="text-primary font-mono opacity-50">·</span> Data Analyst
         </motion.h2>
         
         <motion.p
@@ -61,7 +61,7 @@ export default function Hero() {
           transition={{ duration: 0.5, delay: 0.3 }}
           className="text-lg md:text-xl max-w-2xl text-foreground/80 mb-10 leading-relaxed text-center md:text-left"
         >
-          From telecom engineering to healthcare pipelines — I build data systems that mean something.
+          I turn messy raw data into clean, reliable tables that teams can use. 3+ years of experience with Python, SQL, Databricks and Azure, and a published research background in healthcare data.
         </motion.p>
         
         <motion.div

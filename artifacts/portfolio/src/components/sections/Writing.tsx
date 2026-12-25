@@ -18,6 +18,19 @@ const articles = [
   }
 ];
 
+const paper = {
+  title: "Functional Brain Networks in Mild Cognitive Impairment Based on Resting Electroencephalography Signals",
+  venue: "Frontiers in Computational Neuroscience · 2021 · First author",
+  summary:
+    "Can brain signals help detect early memory problems? We compared EEG recordings taken before and after a cognitive task, in patients and in healthy people.",
+  stats: [
+    { value: "94", label: "participants (43 patients, 51 controls)" },
+    { value: "64", label: "EEG electrodes per recording" },
+    { value: "87%", label: "accuracy with Random Forest, using EEG after the task and a cognitive test" }
+  ],
+  link: "https://doi.org/10.3389/fncom.2021.698386"
+};
+
 export default function Writing() {
   return (
     <section id="research" className="py-24 md:py-32">
@@ -44,6 +57,30 @@ export default function Writing() {
             </a>
           </div>
 
+          <Card className="bg-card/40 border-primary/30 hover:border-primary/50 transition-all duration-300 group mb-12">
+            <CardContent className="p-6 md:p-8">
+              <p className="font-mono text-xs text-primary mb-3">Peer-reviewed paper</p>
+              <h3 className="font-semibold text-xl md:text-2xl leading-snug group-hover:text-primary transition-colors">
+                <a href={paper.link} target="_blank" rel="noreferrer">{paper.title}</a>
+              </h3>
+              <p className="text-sm text-muted-foreground mt-2">{paper.venue}</p>
+              <p className="text-foreground/80 leading-relaxed mt-4 max-w-2xl">{paper.summary}</p>
+              <dl className="grid grid-cols-1 sm:grid-cols-3 gap-6 my-6">
+                {paper.stats.map(stat => (
+                  <div key={stat.label} className="flex flex-col">
+                    <dt className="text-sm text-muted-foreground leading-relaxed order-2">{stat.label}</dt>
+                    <dd className="text-3xl font-bold text-primary order-1 mb-1">{stat.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <a href={paper.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 font-mono text-sm text-primary hover:underline">
+                Read the paper
+                <ArrowRight className="w-4 h-4" />
+              </a>
+            </CardContent>
+          </Card>
+
+          <h3 className="font-mono text-lg mb-4">Articles</h3>
           <div className="grid gap-4">
             {articles.map((article, idx) => (
               <motion.div
